@@ -1,0 +1,51 @@
+# Vivado
+vivado*.jou
+vivado*.log
+vivado*.backup.*
+*.str
+.Xil/
+hbs/
+xsim.dir/
+xvhdl.pb
+xvhdl.log
+xvlog.pb
+xvlog.log
+xelab.pb
+xelab.log
+usage_statistics_webtalk.*
+webtalk*.jou
+webtalk*.log
+
+# Vivado project build artifacts (regenerable via scripts/build.tcl)
+build/
+*.xpr
+*.cache/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.srcs/
+
+# Block Design exports (regenerable via scripts/create_bd.tcl)
+vivado/bd/
+
+# GHDL / cocotb
+sim/cocotb/sim_build/
+sim/cocotb/results.xml
+sim/cocotb/__pycache__/
+*.vcd
+*.ghw
+*.cf
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.pytest_cache/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
