@@ -8,7 +8,9 @@
 #   make MODULE=test_fft           -> run test_fft.py
 #   make MODULE=test_magnitude     -> run test_magnitude.py
 #   make MODULE=test_axi4lite      -> run test_axi4lite.py
-#   make all                        -> run all testbenches
+#   make sim MODULE=test_fft        -> explicit single-test target (recommended)
+#   make test-all                   -> run all testbenches (was 'all'; renamed to avoid
+#                                      infinite recursion with cocotb Makefile.sim)
 #   make clean                      -> clean build artifacts
 #
 # Requirements:
@@ -21,6 +23,13 @@ VHDL_STANDARD ?= 08
 
 RTL_DIR = $(abspath ../../rtl)
 MODULE ?= test_hanning
+
+# Waveform dump: set WAVES=1 to produce wave.ghw in this directory.
+# Open with:  gtkwave wave.ghw layout.gtkw
+WAVES ?= 0
+ifeq ($(WAVES),1)
+    SIM_ARGS += --wave=wave.ghw
+endif
 
 ifeq ($(MODULE),test_hanning)
     VHDL_SOURCES = $(RTL_DIR)/hanning_coeffs_pkg.vhd $(RTL_DIR)/hanning_window.vhd
@@ -72,13 +81,13 @@ export VHDL_SOURCES
 
 include $(shell cocotb-config --makefiles)/Makefile.sim
 
-all:
-	$(MAKE) MODULE=test_hanning
-	$(MAKE) MODULE=test_twiddle
-	$(MAKE) MODULE=test_signal_gen
-	$(MAKE) MODULE=test_butterfly
-	$(MAKE) MODULE=test_fft
-	$(MAKE) MODULE=test_magnitude
-	$(MAKE) MODULE=test_axi4lite
+test-all:
+	$(MAKE) sim MODULE=test_hanning
+	$(MAKE) sim MODULE=test_twiddle
+	$(MAKE) sim MODULE=test_signal_gen
+	$(MAKE) sim MODULE=test_butterfly
+	$(MAKE) sim MODULE=test_fft
+	$(MAKE) sim MODULE=test_magnitude
+	$(MAKE) sim MODULE=test_axi4lite
 
-.PHONY: all clean
+.PHONY: test-all clean

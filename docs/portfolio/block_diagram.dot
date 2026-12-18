@@ -1,0 +1,70 @@
+// SpectraCore-Z7 block diagram for portfolio composition.
+// Render: dot -Tpng block_diagram.dot -o block_diagram.png
+digraph SpectraCore {
+    graph [rankdir=TB, bgcolor="white", fontname="Helvetica", fontsize=11, pad="0.2"];
+    node  [fontname="Helvetica", fontsize=10, style="filled,rounded", shape=box, color="#333333"];
+    edge  [fontname="Helvetica", fontsize=9, color="#555555"];
+
+    // Clusters
+    subgraph cluster_pl {
+        label = <<b>Zybo Z7-20 — PL (Programmable Logic, xc7z020)</b>>;
+        fontsize = 12;
+        style = "rounded,filled";
+        fillcolor = "#F3F7FB";
+        color = "#4A6FA5";
+
+        xadc    [label="XADC\n(analog in)", fillcolor="#E8F0FE"];
+        siggen  [label="signal_generator\n(internal DDS)", fillcolor="#E8F0FE"];
+        mux     [label="2:1 MUX", shape=diamond, fillcolor="#FFF2CC"];
+        hann    [label="hanning_window\nstreaming, 2-cyc", fillcolor="#D5E8D4"];
+        buf     [label="collect_buf\n256-sample FIFO", fillcolor="#D5E8D4"];
+        fft     [label="fft_radix2\niterative, 8 stages", fillcolor="#FFE6CC", penwidth=2, color="#D79B00"];
+        bfly    [label="butterfly\n3-cyc latency", fillcolor="#FFE6CC"];
+        twid    [label="twiddle_rom\n128 points, Q1.15", fillcolor="#FFE6CC"];
+        bram    [label="FFT BRAM\n256 × 32-bit, dual-port", fillcolor="#FCE4E4"];
+        mag     [label="magnitude²\n2-cyc pipe", fillcolor="#D5E8D4"];
+        spec    [label="spectrum_buffer\n256 × 32-bit", fillcolor="#FCE4E4"];
+        axi     [label="axi4lite_ctrl\nCTRL / STATUS / SPECTRUM", fillcolor="#DAE8FC", penwidth=2, color="#6C8EBF"];
+
+        xadc  -> mux;
+        siggen -> mux;
+        mux   -> hann;
+        hann  -> buf;
+        buf   -> fft [label="start"];
+        fft   -> bfly [dir=both];
+        bfly  -> twid [dir=back];
+        fft   -> bram [dir=both, label="r/w"];
+        bram  -> mag [label="bit-rev"];
+        mag   -> spec;
+        spec  -> axi;
+    }
+
+    subgraph cluster_ps {
+        label = <<b>PS — ARM Cortex-A9 (dual-core)</b>>;
+        fontsize = 12;
+        style = "rounded,filled";
+        fillcolor = "#F7F0F7";
+        color = "#9673A6";
+
+        ps [label="PYNQ Linux Overlay\nFastAPI backend", fillcolor="#E1D5E7"];
+    }
+
+    frontend [label="Next.js frontend\n(user browser)", fillcolor="#F8CECC", color="#B85450"];
+
+    axi -> ps [label="AXI4-Lite", style=bold];
+    ps  -> frontend [label="Ethernet / HTTP", style=bold];
+
+    // Legend
+    subgraph cluster_legend {
+        label = "Legend";
+        fontsize = 10;
+        style = "rounded,dashed";
+        color = "#888888";
+        l1 [label="Input / mux", fillcolor="#E8F0FE", shape=box];
+        l2 [label="Streaming pipe", fillcolor="#D5E8D4", shape=box];
+        l3 [label="FFT core", fillcolor="#FFE6CC", shape=box];
+        l4 [label="BRAM / buffer", fillcolor="#FCE4E4", shape=box];
+        l5 [label="AXI slave", fillcolor="#DAE8FC", shape=box];
+        l1 -> l2 -> l3 -> l4 -> l5 [style=invis];
+    }
+}

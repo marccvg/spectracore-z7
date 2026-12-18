@@ -1,0 +1,40 @@
+[*]
+[*] GTKWave save file for SpectraCore-Z7 / test_fft
+[*] Open with:   gtkwave wave.ghw layout.gtkw
+[*]
+[dumpfile] "wave.ghw"
+[timestart] 0
+[size] 1600 900
+[pos] -1 -1
+*-16.0 36000000 -1 -1 -1 -1 -1 -1
+[treeopen] fft_radix2.
+[sst_width] 260
+[signals_width] 300
+[sst_expanded] 1
+[sst_vpaned_height] 220
+
+@28
+fft_radix2.clk
+fft_radix2.rstn
+@200
+-Control
+@28
+fft_radix2.start
+fft_radix2.done
+fft_radix2.busy
+fft_radix2.ready_in
+@200
+-Streaming input
+@28
+fft_radix2.valid_in
+@22
+fft_radix2.data_in[15:0]
+@200
+-Read interface
+@28
+fft_radix2.read_addr[7:0]
+@22
+fft_radix2.read_re[15:0]
+fft_radix2.read_im[15:0]
+[pattern_trace] 1
+[pattern_trace] 0
