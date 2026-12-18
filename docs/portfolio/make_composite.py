@@ -117,33 +117,44 @@ def compose() -> Path:
     bl = caption(bl, "Architecture — VHDL-2008, 12 modules, AXI4-Lite slave")
     canvas.paste(bl, (0, PANEL_H))
 
-    # BR — cocotb pass terminal
-    term_lines = [
-        "$ make sim MODULE=test_fft",
-        "",
-        "   cocotb v1.9.2  —  GHDL 6.1.0 (Dunoon)  —  VHDL-2008",
-        "",
-        "   running test_fft_dc              (1/3)",
-        "       DC input → peak at bin 0",
-        "   test_fft_dc                      PASS",
-        "",
-        "   running test_fft_sine            (2/3)",
-        "       cos(2π·4·n/256) → peak at bin 4",
-        "   test_fft_sine                    PASS",
-        "",
-        "   running test_fft_random_vs_numpy (3/3)",
-        "       NMSE vs numpy.fft.fft < 0.03",
-        "   test_fft_random_vs_numpy         PASS",
-        "",
-        "   ============================================",
-        "   ** TESTS=3   PASS=3   FAIL=0   SKIP=0  **",
-        "   ============================================",
-        "",
-        "$ _",
-    ]
-    br = render_terminal(term_lines, PANEL_W, PANEL_H)
-    br = caption(br, "cocotb + GHDL — all testbenches PASS")
-    canvas.paste(br, (PANEL_W, PANEL_H))
+    # BR — prefer synth panel if available (shows real Vivado numbers);
+    # fall back to cocotb pass terminal otherwise.
+    synth_panel = HERE / "synth_panel.png"
+    if synth_panel.exists():
+        br = fit_image(synth_panel, PANEL_W, PANEL_H, bg=(18, 24, 38))
+        br = caption(br, "Vivado synthesis — utilization + timing")
+        canvas.paste(br, (PANEL_W, PANEL_H))
+        _br_done = True
+    else:
+        _br_done = False
+
+    if not _br_done:
+        term_lines = [
+            "$ make sim MODULE=test_fft",
+            "",
+            "   cocotb v1.9.2  —  GHDL 6.1.0 (Dunoon)  —  VHDL-2008",
+            "",
+            "   running test_fft_dc              (1/3)",
+            "       DC input → peak at bin 0",
+            "   test_fft_dc                      PASS",
+            "",
+            "   running test_fft_sine            (2/3)",
+            "       cos(2π·4·n/256) → peak at bin 4",
+            "   test_fft_sine                    PASS",
+            "",
+            "   running test_fft_random_vs_numpy (3/3)",
+            "       NMSE vs numpy.fft.fft < 0.03",
+            "   test_fft_random_vs_numpy         PASS",
+            "",
+            "   ============================================",
+            "   ** TESTS=3   PASS=3   FAIL=0   SKIP=0  **",
+            "   ============================================",
+            "",
+            "$ _",
+        ]
+        br = render_terminal(term_lines, PANEL_W, PANEL_H)
+        br = caption(br, "cocotb + GHDL — all testbenches PASS")
+        canvas.paste(br, (PANEL_W, PANEL_H))
 
     # Thin interior grid
     draw = ImageDraw.Draw(canvas)
