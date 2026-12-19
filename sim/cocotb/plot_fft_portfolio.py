@@ -67,7 +67,7 @@ plt.rcParams.update(
 fig, (ax_time, ax_freq) = plt.subplots(2, 1, figsize=(10.6, 6.0), dpi=150)
 
 # Top: time domain
-ax_time.plot(n, samples, color="#2E7FBB", linewidth=1.3)
+ax_time.plot(n, samples, color="#2E7FBB", linewidth=1.6)
 ax_time.set_title(f"Input signal — 256 samples, cos @ bin {BIN_K} (Q1.15)")
 ax_time.set_xlabel("sample index  n")
 ax_time.set_ylabel("amplitude  (Q1.15, ±32768)")
@@ -75,31 +75,31 @@ ax_time.set_xlim(0, N_FFT - 1)
 ax_time.grid(True, alpha=0.3, linestyle="--")
 ax_time.axhline(0, color="#999", linewidth=0.5)
 
-# Bottom: frequency domain, log magnitude
-bin_axis = np.arange(N_FFT)
-ax_freq.stem(
-    bin_axis,
-    mag_db,
-    linefmt="#B85450",
-    markerfmt="o",
-    basefmt=" ",
-)
-# style the markers cleanly (small)
-for ln in ax_freq.lines:
-    ln.set_markersize(2.5)
+# Bottom: one-sided spectrum, linear magnitude normalized to peak.
+# Line + filled area reads instantly: a tall spike at bin 4, essentially
+# zero everywhere else. Cleaner than 256 stems clustered at the noise floor.
+half = N_FFT // 2
+bin_axis = np.arange(half)
+mag_half = mag[:half]
+mag_norm = mag_half / (mag_half.max() + 1e-12)
+
+ax_freq.fill_between(bin_axis, 0, mag_norm, color="#F0B9AE", alpha=0.7)
+ax_freq.plot(bin_axis, mag_norm, color="#B85450", linewidth=1.6)
+ax_freq.plot(peak_bin, 1.0, "o", color="#B85450", markersize=8, markeredgecolor="#4A1A14", markeredgewidth=1.2)
 
 ax_freq.annotate(
-    f"peak @ bin {peak_bin}\n{peak_db:.1f} dB",
-    xy=(peak_bin, peak_db),
-    xytext=(peak_bin + 20, peak_db - 6),
+    f"peak @ bin {peak_bin}\n→ detected tone",
+    xy=(peak_bin, 1.0),
+    xytext=(peak_bin + 18, 0.75),
     fontsize=10,
     color="#333",
-    arrowprops=dict(arrowstyle="->", color="#666", lw=1),
+    arrowprops=dict(arrowstyle="->", color="#666", lw=1.1),
 )
-ax_freq.set_title("FFT output — magnitude spectrum (256 bins, log scale)")
-ax_freq.set_xlabel("FFT bin  k")
-ax_freq.set_ylabel("|X[k]|  (dB)")
-ax_freq.set_xlim(0, N_FFT - 1)
+ax_freq.set_title("FFT output — one-sided magnitude spectrum (normalized)")
+ax_freq.set_xlabel("FFT bin  k  (0 … N/2)")
+ax_freq.set_ylabel("|X[k]| / max")
+ax_freq.set_xlim(0, half - 1)
+ax_freq.set_ylim(0, 1.15)
 ax_freq.grid(True, alpha=0.3, linestyle="--")
 
 fig.suptitle(

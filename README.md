@@ -7,6 +7,23 @@
 
 A **256-point FFT spectrum analyzer** implemented in pure VHDL-2008 for the Digilent **Zybo Z7-20** (`xc7z020clg400-1`). Phase 1 of the **SpectraSwarm-Z7** open-source portfolio chain.
 
+## At a glance
+
+| Hardware target | Architecture | Verification |
+|---|---|---|
+| <img src="docs/portfolio/board_photo.jpg" alt="Zybo Z7-20" width="320"> | <img src="docs/portfolio/block_diagram.png" alt="Block diagram" width="320"> | <img src="docs/portfolio/fft_demo.png" alt="FFT demo" width="320"> |
+
+**Post-implementation (Vivado 2026.1, `xc7z020clg400-1`):**
+
+| Resource | Used | Available | Util |
+|---|---:|---:|---:|
+| Slice LUTs | 35 123 | 53 200 | **66.0 %** |
+| Slice Registers | 9 681 | 106 400 | 9.1 % |
+| DSP48 | 7 | 220 | 3.2 % |
+| Block RAM (RAMB18) | 5 | 280 | 1.8 % |
+
+**Timing (clk_fpga_0 @ 100 MHz):** WNS = **+0.054 ns** · WHS = **+0.049 ns** · all user-specified timing constraints met. Bitstream available at [`overlay/spectracore.bit`](overlay/spectracore.bit). Full reports in [`docs/reports/`](docs/reports/).
+
 ## What it does
 
 - Sample signals (internal DDS or XADC input) at 100 MHz.
@@ -86,7 +103,7 @@ Simulation dependencies:
 - `ghdl` (`apt install ghdl`)
 - `pip install cocotb numpy`
 
-### 2. Synthesize with Vivado (2023.1+)
+### 2. Synthesize with Vivado (2023.1 or newer — tested with 2026.1)
 
 ```bash
 vivado -mode batch -source scripts/build.tcl
@@ -118,7 +135,7 @@ sudo python3 bench_fft.py --iters 1000
 | `signal_generator` | `test_signal_gen.py` | FFT of output verifies tone bin |
 | `complex_mult` | (indirect via `butterfly`) | — |
 | `butterfly` | `test_butterfly.py` | Q1.15 Python exact model |
-| `fft_radix2` | `test_fft.py` | `numpy.fft.fft` (NMSE < 0.05) |
+| `fft_radix2` | `test_fft.py` | `numpy.fft.fft` (measured NMSE < 0.03 @ ±3000 Q1.15 input) |
 | `magnitude_sqr` | `test_magnitude.py` | I²+Q² exact |
 | `axi4lite_ctrl` | `test_axi4lite.py` | Minimal AXI driver |
 
@@ -167,14 +184,18 @@ MIT — see [`LICENSE`](LICENSE).
 
 ## About the author
 
-**Marc Vicente García** — MSc in Intelligent Systems, BSc in Computer Engineering & Computational Mathematics (Universitat Jaume I). Background in FPGA/RFSoC instrumentation (Xilinx Zynq UltraScale+ ZCU208, PYNQ, Vivado), applied ML (reinforcement learning, multi-agent systems), and research-grade software engineering.
+**Marc Vicente García** — MSc in Intelligent Systems, BSc in Computer Engineering & Computational Mathematics (Universitat Jaume I).
+
+**Prior work:** FPGA/RFSoC instrumentation on the Xilinx Zynq UltraScale+ ZCU208 (PYNQ, Vivado) at an academic research group — real-time signal-processing integration. Also: applied ML (reinforcement learning, multi-agent systems) and research-grade software engineering.
+
+**This project:** independent public portfolio on the Zynq-7000 family (Zybo Z7-20, xc7z020). All RTL, verification, synthesis flow, and reports are reproducible from the sources in this repository.
 
 ### Available for consulting
 
 I take **scoped FPGA / RFSoC / instrumentation projects** as an independent engineer — typically 1–6 week phases with fixed-price milestones.
 
-- **Malt**: [malt.es profile](https://www.malt.es/) *(link to be filled)*
 - **LinkedIn**: [marc-vicente-garcia](https://www.linkedin.com/in/marc-vicente-garcia/)
+- **Web**: [marcvicentegarcia.com](https://marcvicentegarcia.com/)
 - **Email**: vicentegarciamarc@gmail.com
 
 Happy to shape scope in a short intro call.
