@@ -1,5 +1,6 @@
 # SpectraCore-Z7
 
+[![sim](https://github.com/marccvg/spectracore-z7/actions/workflows/sim.yml/badge.svg?branch=main)](https://github.com/marccvg/spectracore-z7/actions/workflows/sim.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/status-actively%20developing-green.svg)](ROADMAP.md)
 [![HDL: VHDL-2008](https://img.shields.io/badge/HDL-VHDL--2008-orange.svg)]()

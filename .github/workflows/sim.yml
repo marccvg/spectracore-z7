@@ -1,0 +1,81 @@
+name: sim
+# Run cocotb + GHDL testbenches for every RTL module in the repo.
+# No Vivado (that stays local-only: licence, size, run-time).
+#
+# Fast-fail strategy: a single failing testbench fails the whole job.
+# Matrix keeps logs separate so it's clear which module broke.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'rtl/**'
+      - 'sim/**'
+      - '.github/workflows/sim.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'rtl/**'
+      - 'sim/**'
+      - '.github/workflows/sim.yml'
+  workflow_dispatch: {}
+
+jobs:
+  cocotb:
+    name: cocotb · ${{ matrix.module }}
+    runs-on: ubuntu-24.04
+
+    strategy:
+      fail-fast: false
+      matrix:
+        module:
+          - test_hanning
+          - test_twiddle
+          - test_signal_gen
+          - test_butterfly
+          - test_fft
+          - test_magnitude
+          - test_axi4lite
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install GHDL (mcode backend, Ubuntu package)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ghdl-mcode
+          ghdl --version
+
+      - name: Install cocotb + numpy
+        run: |
+          python -m pip install --upgrade pip
+          pip install cocotb==1.9.2 numpy
+
+      - name: Run testbench
+        working-directory: sim/cocotb
+        run: |
+          make sim MODULE=${{ matrix.module }}
+
+      - name: Show results
+        if: always()
+        working-directory: sim/cocotb
+        run: |
+          echo "--- results.xml ---"
+          cat results.xml || true
+
+      - name: Upload sim artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sim-${{ matrix.module }}-logs
+          path: |
+            sim/cocotb/results.xml
+            sim/cocotb/sim_build/
+          retention-days: 7
